@@ -36,6 +36,10 @@ Actions are sent only while an accepted, unexpired preference and a loaded tag a
 
 The prior automatic-to-opt-in measurement change is intentional and remains in place. UTM removal and the referrer allowlist are also preserved; Direct traffic is not a count of typed-in visitors. Compare future periods under the same consent rules and use Search Console for an independent search baseline.
 
+GA4 administration: `generate_lead` was created with code, marked as a key event, set to once per event, and given no invented monetary value. Enhanced Measurement was inspected and remains off. A dated annotation records this tracking repair. No production enquiry was submitted as a test.
+
+The first publication attempt stopped at the dependency audit. The existing development dependency `css-what` was updated from 8.0.0 to the compatible 8.1.0 security release; no audit threshold was weakened. The full test/build/HTTP checks passed again and `npm audit --audit-level=moderate` reports zero vulnerabilities.
+
 Local validation: 115 tests passed, including canonical aliases, consent gates, safe action payloads, duplicate prevention and rejected/spoofed iframe messages. TypeScript, disabled-preview and enabled-production builds, plus root and repository-prefix HTTP checks passed. Production output has 18 indexable/analytics-enabled primary pages and 32 total documents.
 
 ## Search Console access verified - 12 December 2026
