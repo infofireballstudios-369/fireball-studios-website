@@ -42,9 +42,17 @@ The first publication attempt stopped at the dependency audit. The existing deve
 
 Local validation: 115 tests passed, including canonical aliases, consent gates, safe action payloads, duplicate prevention and rejected/spoofed iframe messages. TypeScript, disabled-preview and enabled-production builds, plus root and repository-prefix HTTP checks passed. Production output has 18 indexable/analytics-enabled primary pages and 32 total documents.
 
+### Live publication and reception
+
+Release `c648bb74a9e1b3dbe9ee2fc7a2ef8cc2e1035a6b` completed successfully in [GitHub Pages run 49039069884](https://github.com/infofireballstudios-369/fireball-studios-website/actions/runs/49039069884). The deployed JavaScript hash matches the locally validated production build. `/index.html`, `/projects/index.html` and `/contact/index.html` return 200 with the repaired release.
+
+In the real browser, a visit to `/index.html` using its existing accepted preference loaded the tag. GA4 Realtime then showed one canonical `https://fireballstudios.co.uk/` page view, one `contact_click`, and one canonical `/contact/` page view from the test journey. This verifies Google reception, rather than merely local dispatch. These are verification visits, not evidence of traffic growth. The contact frame reported ready, and its parent page had no captured browser errors.
+
+Automatic approval review blocked an optional live withdrawal test because it would change the user's saved 90-day consent preference. That preference was left unchanged; rejection and withdrawal are covered by automated runtime/controller tests. No production test enquiry was sent, so real `generate_lead` reception and inbox delivery remain unverified. The existing provider acknowledgement is covered by bridge and consent tests. GA4 annotations record the 13 November opt-in transition and the 12 December repair.
+
 ## Search Console access verified - 12 December 2026
 
-The signed-in studio Google account (`info.fireballstudios@gmail.com`) has verified ownership of the existing Domain property `sc-domain:fireballstudios.co.uk`. Settings reports that it was added on 30 September 2026. Its existing `https://fireballstudios.co.uk/sitemap.xml` submission was last read on 12 December with **Success** and **18 discovered pages**. No new property, DNS change or duplicate sitemap submission was needed. This corrects the earlier audit's access limitation; it does not imply that the property was newly created today.
+The signed-in studio Google account (`info.fireballstudios@gmail.com`) has verified ownership of the existing Domain property `sc-domain:fireballstudios.co.uk`. Settings reports that it was added on 30 September 2026. Its existing `https://fireballstudios.co.uk/sitemap.xml` submission was last read on 12 December with **Success** and **18 discovered pages**. No new property, DNS change or duplicate sitemap submission was needed. URL Inspection also confirmed that the homepage is on Google and indexed. This corrects the earlier audit's access limitation; it does not imply that the property was newly created today.
 
 ## Build settings
 
