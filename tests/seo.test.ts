@@ -21,8 +21,8 @@ const documentFor = (route: string) => parseHTML(`<html><body>${page(route).body
 const text = (value: string | null | undefined) => (value ?? "").replace(/\s+/g, " ").trim();
 
 test("every editorial route has intentional topic metadata while legacy redirects stay outside the keyword map", () => {
-  assert.equal(pages.length, 20 + legacyRoutes.length);
-  assert.equal(seoPages.length, 20);
+  assert.equal(pages.length, 22 + legacyRoutes.length);
+  assert.equal(seoPages.length, 22);
   const editorialPages = pages.filter((entry) => !getLegacyRoute(entry.route));
   assert.deepEqual(new Set(seoPages.map((entry) => entry.route)), new Set(editorialPages.map((entry) => entry.route)));
   assert.equal(new Set(seoPages.map((entry) => entry.title)).size, seoPages.length);

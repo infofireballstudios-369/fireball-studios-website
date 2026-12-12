@@ -41,10 +41,10 @@ test("Google collection permissions are scoped to explicitly eligible pages with
   assert.ok(!directive(contact, "connect-src").includes("https://fireball-studios-enquiries.netlify.app"), "The parent cannot read or send enquiry contents");
 });
 
-test("the production page allowlist contains 18 real routes and excludes redirects and errors", () => {
+test("the production page allowlist contains 20 real routes and excludes redirects and errors", () => {
   const pages = buildPages(readBuildConfig(production, false));
   const allowed = pages.filter((page) => !page.noIndex && !page.redirect);
-  assert.equal(allowed.length, 18);
+  assert.equal(allowed.length, 20);
   assert.ok(allowed.some((page) => page.route === "projects/interactive-residence/"));
   assert.ok(allowed.some((page) => page.route === "blog/spaceship-concept-visualisation/"));
   assert.ok(!allowed.some((page) => page.file || page.redirect || /automotive-visualisation/.test(page.route)));

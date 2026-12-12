@@ -31,6 +31,8 @@ These topics organise the current pages. They are editorial choices based on the
 | Page or section | Main intent |
 | --- | --- |
 | Home | UK 3D visualisation studio; formats and subjects the studio creates |
+| Interactive property visualisation service | Virtual show homes, property CGI, walkthrough formats and digital twin scope |
+| Product CGI service | Product rendering, furniture CGI, material variants and reusable 3D assets |
 | Projects | Portfolio evidence across property, architecture, furniture and automotive work |
 | Industries — Real Estate | Property CGI and residential presentation |
 | Industries — Architecture | Architectural visualisation, daylight, materials and interiors |
@@ -59,7 +61,7 @@ Google’s AI search guidance uses the same fundamentals as ordinary search: cra
 
 Give every page a concise, distinctive title and a description that accurately summarises it. Put the important subject early and avoid forcing several unrelated queries into one sentence. Google may choose a different title or extract a snippet from visible content, so the metadata is a useful signal rather than a guaranteed search-result preview. Character counts are editing aids, not a promise of a fixed display length. [Title links](https://developers.google.com/search/docs/appearance/title-link), [snippets](https://developers.google.com/search/docs/appearance/snippet).
 
-The site emits WebSite, Organization, LocalBusiness/ProfessionalService, Service, CreativeWork, Article, FAQPage and BreadcrumbList data where applicable. Business identifiers and media URLs follow the configured site URL, including a repository subdirectory. There is no invented street address, rating, price range or video upload date. The FAQ schema uses the actual visible home questions and answers; editorial questions in the topic map do not automatically become FAQ markup.
+The site emits WebSite, Organization, LocalBusiness/ProfessionalService, Service, CreativeWork, Article, FAQPage and BreadcrumbList data where applicable. Business identifiers and media URLs follow the configured site URL, including a repository subdirectory. There is no invented street address, rating or price range. Video dates and durations come from verified Vimeo metadata in `src/data/videoMetadata.ts`; the original publication date is preserved on every rebuild. The FAQ schema uses the actual visible home and service-page questions and answers; editorial questions in the topic map do not automatically become FAQ markup.
 
 Structured data helps describe content. It does not establish that a studio claim is true or guarantee enhanced search results. Review it whenever the visible content changes. [Google structured-data policies](https://developers.google.com/search/docs/appearance/structured-data/sd-policies).
 
@@ -75,7 +77,7 @@ Before an authorised launch:
 
 1. Agree which public URL is the intended search destination. Set `SITE_URL` to that exact URL and use `NOINDEX=false` only for the approved indexable build.
 2. Run `npm test` and `npm run build`. Check a home page, project and article in `dist/`: one descriptive title, one H1, the intended canonical, correct social images and indexable robots metadata.
-3. Check `dist/sitemap.xml`: it should contain the 18 primary page URLs under the intended domain and repository path. It must exclude `404.html` and the old article redirect. Check the sitemap address in `dist/robots.txt`.
+3. Check `dist/sitemap.xml`: it should contain the 20 primary page URLs under the intended domain and repository path. It must exclude `404.html` and the old article redirect. Check the sitemap address in `dist/robots.txt`.
 4. Review mobile and desktop rendering, working internal links and image descriptions. Test the site without JavaScript and with reduced motion. Automated checks do not replace a real browser review.
 5. Publish only through the separately authorised deployment process. On GitHub Pages, the workflow uses the repository’s actual Pages URL and stays noindex unless repository variable `FIREBALL_INDEXING_ENABLED` is exactly `true`.
 6. After publication, verify ownership in Google Search Console using an appropriate Domain or URL-prefix property. For a repository-hosted site, use its exact URL prefix. Submit the real sitemap URL, inspect representative pages and confirm Google can fetch the intended canonical.
@@ -86,6 +88,6 @@ For an indexable build check that does **not** publish anything, build locally w
 
 ## What is checked
 
-[tests/seo.test.ts](../tests/seo.test.ts) checks complete topic-map coverage, unique effective metadata, unchanged editorial headings and breadcrumb names, visible article answers, contextual links and real section anchors, plus supported website/schema facts. The site and build checks cover the 20 documents, semantic HTML, local assets and repository-relative links.
+[tests/seo.test.ts](../tests/seo.test.ts) checks complete topic-map coverage, unique effective metadata, unchanged editorial headings and breadcrumb names, visible article answers, contextual links and real section anchors, plus supported website/schema facts. The site and build checks cover the 34 documents, semantic HTML, local assets and repository-relative links.
 
 The implementation does not claim that Search Console has been connected, that a new site has been published, or that any ranking has been achieved. Those are separate observable outcomes after an authorised launch.

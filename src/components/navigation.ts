@@ -8,10 +8,12 @@ export function initNavigation(): () => void {
   if (!header || !toggle || !navigation) return () => {};
   const controller = new AbortController();
   const options = { signal: controller.signal };
+  const serviceMenu = navigation.querySelector<HTMLDetailsElement>("[data-service-menu]");
   const setOpen = (open: boolean, restoreFocus = false) => {
     toggle.setAttribute("aria-expanded", String(open));
     navigation.classList.toggle("is-open", open);
     header.classList.toggle("menu-open", open);
+    if (!open && serviceMenu) serviceMenu.open = false;
     if (!open && restoreFocus) toggle.focus();
   };
   setOpen(false);
@@ -20,7 +22,11 @@ export function initNavigation(): () => void {
     if ((event.target as Element).closest("a")) setOpen(false);
   }, options);
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") setOpen(false, true);
+    if (event.key !== "Escape") return;
+    if (serviceMenu?.open) {
+      serviceMenu.open = false;
+      serviceMenu.querySelector("summary")?.focus();
+    } else if (toggle.getAttribute("aria-expanded") === "true") setOpen(false, true);
   }, options);
   document.addEventListener("click", (event) => {
     if (!header.contains(event.target as Node)) setOpen(false);

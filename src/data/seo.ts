@@ -1,5 +1,6 @@
 import { projects } from "./projects";
 import { blogPosts } from "./blog";
+import { servicePages, serviceRoute } from "./servicePages";
 
 export interface TopicFocus {
   primaryTopic: string;
@@ -49,7 +50,7 @@ const staticPages: SeoPage[] = [
     description: "UK studio creating photorealistic property CGI, architectural visualisation, furniture and automotive imagery, animation and interactive experiences.",
     primaryTopic: "3D visualisation studio UK", relatedTerms: ["photorealistic CGI", "3D animation", "interactive visualisation"],
     questions: ["What does a 3D visualisation studio create?", "Which visualisation format suits my project?"],
-    relatedLinks: [{ route: "industries/", label: "Explore our visualisation services" }, { route: "blog/stills-animation-or-interactive-tour/", label: "Choose a visualisation format" }],
+    relatedLinks: [{ route: "services/interactive-property-visualisation/", label: "Interactive property visualisation" }, { route: "services/product-cgi/", label: "Product CGI" }, { route: "blog/stills-animation-or-interactive-tour/", label: "Choose a visualisation format" }],
   },
   {
     route: "projects/", title: "3D Visualisation Portfolio | Property, Products & Cars",
@@ -114,7 +115,7 @@ const projectTopics: Record<string, PageFocus> = {
     description: "Explore an open-plan residential interior through property CGI, natural light, considered materials and a short film in this Fireball Studios concept study.",
     primaryTopic: "residential interior CGI", relatedTerms: ["property visualisation", "open-plan interior", "material and lighting study"],
     questions: ["How can property CGI communicate the feel of an interior?"],
-    relatedLinks: [{ route: "industries/#real-estate", label: "Property visualisation services" }, { route: "blog/how-to-brief-a-property-visualisation/", label: "How to brief a property visualisation" }],
+    relatedLinks: [{ route: "services/interactive-property-visualisation/", label: "Property visualisation services" }, { route: "blog/how-to-brief-a-property-visualisation/", label: "How to brief a property visualisation" }],
   },
   "living-in-light": {
     title: "Living in Light | Architectural Visualisation",
@@ -128,21 +129,21 @@ const projectTopics: Record<string, PageFocus> = {
     description: "Furniture CGI showing a lounge chair in studio and lifestyle settings, with original stills and a recorded material-options demonstration.",
     primaryTopic: "furniture CGI study", relatedTerms: ["product rendering", "lounge chair visualisation", "studio and lifestyle imagery"],
     questions: ["How can furniture renders show finish and context?"],
-    relatedLinks: [{ route: "industries/#products", label: "Furniture and product visualisation" }, { route: "blog/furniture-visualisation-material-references/", label: "Prepare furniture material references" }],
+    relatedLinks: [{ route: "services/product-cgi/", label: "Furniture and product visualisation" }, { route: "blog/furniture-visualisation-material-references/", label: "Prepare furniture material references" }],
   },
   "interactive-residence": {
     title: "The Interactive Residence | Property Visualisation",
     description: "A residential CGI study combining original interior views with a recorded interactive walkthrough and material-options demonstration.",
     primaryTopic: "interactive property visualisation study", relatedTerms: ["residential CGI", "recorded walkthrough", "interior material options"],
     questions: ["How can an interactive property presentation show different finishes?"],
-    relatedLinks: [{ route: "industries/#real-estate", label: "Property CGI and walkthrough services" }, { route: "blog/stills-animation-or-interactive-tour/", label: "Understand interactive visualisation formats" }],
+    relatedLinks: [{ route: "services/interactive-property-visualisation/", label: "Property CGI and walkthrough services" }, { route: "blog/stills-animation-or-interactive-tour/", label: "Understand interactive visualisation formats" }],
   },
   "bedroom-retreat": {
     title: "The Bedroom Retreat | Interior Visualisation",
     description: "An atmospheric bedroom visualisation exploring warm light, dark timber and soft furnishings through original CGI stills and a walkthrough demonstration.",
     primaryTopic: "bedroom interior visualisation", relatedTerms: ["residential CGI", "atmospheric lighting", "bedroom walkthrough"],
     questions: ["How can lighting communicate the atmosphere of a bedroom?"],
-    relatedLinks: [{ route: "industries/#real-estate", label: "Residential property visualisation" }, { route: "blog/how-to-brief-a-property-visualisation/", label: "Plan the views in your property brief" }],
+    relatedLinks: [{ route: "services/interactive-property-visualisation/", label: "Residential property visualisation" }, { route: "blog/how-to-brief-a-property-visualisation/", label: "Plan the views in your property brief" }],
   },
   "car-configurator": {
     title: "Interactive Car Configurator | Automotive CGI",
@@ -160,7 +161,7 @@ export const articleTopics: Readonly<Record<string, PageFocus>> = {
     primaryTopic: "property visualisation brief", relatedTerms: ["property CGI brief", "drawing references", "image deliverables"],
     questions: ["What should a property visualisation brief include?", "How should I organise review feedback?"],
     directAnswer: "A property visualisation brief should explain the audience, intended use and required views, then bring together current drawings, material references, delivery formats and review contacts. Mark unresolved choices so the first images can be reviewed against a clear brief.",
-    relatedLinks: [{ route: "industries/#real-estate", label: "Explore property visualisation services" }, { route: "projects/garden-residence/", label: "See The Garden Residence study" }, { route: "blog/stills-animation-or-interactive-tour/", label: "Choose the right visualisation format" }],
+    relatedLinks: [{ route: "services/interactive-property-visualisation/", label: "Explore property visualisation services" }, { route: "projects/garden-residence/", label: "See The Garden Residence study" }, { route: "blog/stills-animation-or-interactive-tour/", label: "Choose the right visualisation format" }],
   },
   "stills-animation-or-interactive-tour": {
     title: "3D Stills, Animation or an Interactive Tour?",
@@ -176,7 +177,7 @@ export const articleTopics: Readonly<Record<string, PageFocus>> = {
     primaryTopic: "furniture visualisation material references", relatedTerms: ["furniture CGI", "product render briefing", "fabric and timber references"],
     questions: ["Which material references help a furniture visualisation?", "How should a product be shown in different settings?"],
     directAnswer: "Useful furniture CGI references show overall dimensions alongside close views of grain, weave, stitching and surface finish. Include approved material variants and explain the lighting and setting, so a studio image and a lifestyle scene present the same product consistently.",
-    relatedLinks: [{ route: "projects/lounge-chair-study/", label: "See the lounge chair visualisation study" }, { route: "industries/#products", label: "Furniture and product visualisation services" }, { route: "blog/stills-animation-or-interactive-tour/", label: "Compare visualisation formats" }],
+    relatedLinks: [{ route: "projects/lounge-chair-study/", label: "See the lounge chair visualisation study" }, { route: "services/product-cgi/", label: "Furniture and product visualisation services" }, { route: "blog/stills-animation-or-interactive-tour/", label: "Compare visualisation formats" }],
   },
   "spaceship-concept-visualisation": {
     title: "Spaceship Concept Visualisation | A Studio Study",
@@ -197,6 +198,15 @@ function requiredFocus(map: Readonly<Record<string, PageFocus>>, slug: string): 
 /** Metadata is derived from this map; project/article H1s remain in their content manifests. */
 export const seoPages: readonly SeoPage[] = [
   ...staticPages,
+  ...servicePages.map((service) => ({
+    route: serviceRoute(service), title: service.title, description: service.description,
+    primaryTopic: service.name,
+    relatedTerms: service.slug === "product-cgi"
+      ? ["product rendering", "furniture CGI", "material configurator", "digital product twins"]
+      : ["virtual show homes", "real-time walkthroughs", "architectural CGI", "digital twins"],
+    questions: service.faqs.map((faq) => faq.question),
+    relatedLinks: [{ route: `projects/${service.projectSlug}/`, label: service.studyTitle }, service.guide],
+  })),
   ...projects.map((project) => ({ route: "projects/" + project.slug + "/", ...requiredFocus(projectTopics, project.slug) })),
   ...blogPosts.map((post) => ({ route: "blog/" + post.slug + "/", ...requiredFocus(articleTopics, post.slug) })),
 ];

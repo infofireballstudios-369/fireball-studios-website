@@ -2,6 +2,8 @@ import { site } from "../data/site";
 import { industries, type Faq } from "../data/content";
 import type { Project } from "../data/projects";
 import type { BlogPost } from "../data/blog";
+import { videoMetadata } from "../data/videoMetadata";
+import { serviceRoute, type ServicePage } from "../data/servicePages";
 
 export type JsonLd = Record<string, unknown>;
 export interface BreadcrumbItem { name: string; url: string }
@@ -20,6 +22,8 @@ function mediaUrl(path: string, siteUrl: string): string {
 }
 
 function videoSchema(id: string, name: string, description: string, thumbnail: string): JsonLd {
+  const metadata = videoMetadata[id];
+  if (!metadata) throw new Error("Verify the publication date and duration before adding video " + id);
   return {
     "@type": "VideoObject",
     name,
@@ -27,6 +31,18 @@ function videoSchema(id: string, name: string, description: string, thumbnail: s
     url: "https://vimeo.com/" + id,
     embedUrl: "https://player.vimeo.com/video/" + id,
     thumbnailUrl: thumbnail,
+    ...metadata,
+  };
+}
+
+export function getDetailServiceSchema(service: ServicePage, siteUrl: string): JsonLd {
+  const base = baseUrl(siteUrl);
+  const url = new URL(serviceRoute(service), base).href;
+  return {
+    "@context": "https://schema.org", "@type": "Service", "@id": url + "#service",
+    name: service.name, serviceType: service.name, description: service.description, url,
+    provider: { "@id": base + "#organisation" },
+    areaServed: { "@type": "Country", name: "United Kingdom" },
   };
 }
 

@@ -37,16 +37,16 @@ test("public canonical settings require HTTPS and reject credentials or URL suff
   for (const url of ["http://localhost:5175/", "http://127.0.0.1:5175/", "http://[::1]:5175/"]) assert.equal(readBuildConfig({ SITE_URL: url }, true).siteUrl, url);
 });
 
-test("the build retains 18 primary pages, two fallbacks and known legacy redirects without collisions", () => {
-  assert.equal(pages.length, 20 + legacyRoutes.length);
-  assert.equal(primary.length, 18);
+test("the build retains 20 primary pages, two fallbacks and known legacy redirects without collisions", () => {
+  assert.equal(pages.length, 22 + legacyRoutes.length);
+  assert.equal(primary.length, 20);
   assert.equal(new Set(pages.map((page) => page.route)).size, pages.length);
   assert.equal(new Set(pages.map((page) => page.file ?? `${page.route}index.html`)).size, pages.length);
   for (const route of ["", "projects/", "industries/", "about/", "blog/", "contact/", "privacy/", "terms/"]) assert.ok(primary.some((page) => page.route === route));
   assert.equal(getPage("404").file, "404.html");
   assert.equal(getPage("404").noIndex, true);
   const moved = getPage("blog/automotive-visualisation-brief/");
-  assert.equal(moved.noIndex, true);
+  assert.equal(moved.noIndex, undefined);
   assert.equal(new URL(moved.redirect!, canonicalUrl(moved.route, siteUrl)).href, siteUrl + "blog/spaceship-concept-visualisation/");
 });
 
@@ -188,7 +188,7 @@ test("contact exposes four labelled fields, hosted sending and direct-email alte
 });
 
 test("structured data preserves canonical subpaths and describes only supported studio and video facts", () => {
-  const forbidden = new Set(["aggregateRating", "review", "award", "awards", "alumniOf", "hasCredential", "numberOfEmployees", "foundingDate", "priceRange", "streetAddress", "client", "duration", "uploadDate", "contentUrl"]);
+  const forbidden = new Set(["aggregateRating", "review", "award", "awards", "alumniOf", "hasCredential", "numberOfEmployees", "foundingDate", "priceRange", "streetAddress", "client", "contentUrl"]);
   const inspect = (value: unknown) => {
     if (Array.isArray(value)) { value.forEach(inspect); return; }
     if (!value || typeof value !== "object") return;

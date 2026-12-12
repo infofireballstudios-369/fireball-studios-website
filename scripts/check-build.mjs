@@ -126,7 +126,7 @@ export async function checkBuild() {
     assert.equal(analytics.origin, base.origin);
     const expectedRoutes = Object.fromEntries(routes.filter((route) => route.indexable).map((route) => [new URL(route.canonical).pathname.replace(/\/+$/, "") || "/", route.title]));
     assert.deepEqual(analytics.routes, expectedRoutes, "Measurement titles and paths match static primary routes");
-    assert.equal(Object.keys(analytics.routes).length, 18);
+    assert.equal(Object.keys(analytics.routes).length, 20);
   }
   const syntheticOrigin = "https://static.example";
   const cachedFiles = new Map();
@@ -198,7 +198,13 @@ export async function checkBuild() {
     assert.equal(meta("twitter:card"), "summary_large_image", file + ": social image card");
     assert.equal(meta("og:image"), meta("twitter:image"), file + ": consistent social image");
     assert.ok(/^https?:\/\//.test(meta("og:image")), file + ": absolute social image");
-    if (!route.indexable || refresh) assert.match(robots, /(?:^|[\s,])noindex(?:$|[\s,])/i, file + ": fallback and redirect stay noindex");
+    if (file === "404.html") assert.match(robots, /\bnoindex\b/i, file + ": missing pages stay noindex");
+    if (refresh) {
+      const homeRobots = attrs(home.all.find((node) => node.tagName === "meta" && attrs(node).name === "robots")).content;
+      assert.equal(robots, homeRobots, file + ": redirects stay crawlable in production, noindex in previews");
+      assert.equal(route.indexable, false, file + ": redirects are excluded from the sitemap");
+      assert.ok(!all.some((node) => node.tagName === "script" && attrs(node).src), file + ": redirect needs no JavaScript");
+    }
     if (route.indexable && !/\bnoindex\b/i.test(robots)) indexableCanonicals.push(canonical);
     if (route.indexable) allCanonicals.push(canonical);
     const configs = all.filter((node) => attrs(node).id === "fireball-analytics-config");

@@ -7,7 +7,7 @@ import { readBuildConfig } from "../src/lib/build-config.ts";
 
 const expected = {
   "about.html": "about/", "contact.html": "contact/", "industries.html": "industries/",
-  "projects.html": "projects/", "services.html": "industries/", "visualisation.html": "industries/",
+  "projects.html": "projects/", "services.html": "industries/#services", "visualisation.html": "industries/#services",
   "process.html": "about/#process", "privacy.html": "privacy/", "terms.html": "terms/",
   "fireball-car-configurator2.html": "projects/car-configurator/", "courtyard-house5.html": "projects/",
   "glass-sculpture-11-selected.html": "projects/",
@@ -19,15 +19,15 @@ test("the legacy allowlist preserves useful old addresses without redirecting re
   assert.equal(new Set(legacyRoutes.map((entry) => entry.file)).size, legacyRoutes.length);
 });
 
-test("legacy redirects are non-indexable real root documents with portable links and real destinations", () => {
+test("legacy redirects are crawlable real root documents with portable links and real destinations", () => {
   for (const siteUrl of ["https://fireballstudios.co.uk/", "https://example.github.io/fireball-static/"]) {
     const pages = buildPages(readBuildConfig({ SITE_URL: siteUrl, NOINDEX: "false" }, false));
-    assert.equal(pages.filter((page) => !page.noIndex).length, 18);
+    assert.equal(pages.filter((page) => !page.noIndex && !page.redirect).length, 20);
     for (const legacy of legacyRoutes) {
       const page = pages.find((entry) => entry.file === legacy.file)!;
       assert.ok(page, legacy.file);
       assert.equal(page.route, legacy.file);
-      assert.equal(page.noIndex, true);
+      assert.equal(page.noIndex, undefined, "a permanent redirect uses canonical signals, not noindex");
       assert.equal(page.redirect, "./" + legacy.target);
       assert.equal(page.seoTitle, undefined, "redirects do not need keyword-targeted editorial pages");
       const target = new URL(page.redirect!, new URL(legacy.file, siteUrl));

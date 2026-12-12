@@ -6,7 +6,9 @@ import { projects, categories, featuredProjects, getProject, type Project } from
 import { blogPosts, type BlogPost } from "../data/blog";
 import { faqs, process, homeChapters, services, industries } from "../data/content";
 import { getPageSeo, industryTopics } from "../data/seo";
-import { getServiceSchema, getFaqSchema, getProjectSchema, getArticleSchema, getBreadcrumbSchema, type JsonLd } from "../lib/schema";
+import { servicePages, serviceRoute } from "../data/servicePages";
+import { serviceCards, serviceDetail } from "./services";
+import { getServiceSchema, getDetailServiceSchema, getFaqSchema, getProjectSchema, getArticleSchema, getBreadcrumbSchema, type JsonLd } from "../lib/schema";
 import { canonicalUrl, pagePrefix, type BuildConfig } from "../lib/build-config";
 import { escapeHtml as e, image, eyebrow, icon, link, pageHeader, projectCard, filmPanel, cta } from "./ui";
 
@@ -28,10 +30,10 @@ const headingId = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, 
 const sectionHeading = (label: string, title: string, extra = "") => `<div class="section-heading" data-reveal><div>${eyebrow(label)}<h2>${title}</h2></div>${extra}</div>`;
 const topicLinks = (route: string, prefix: string) => `<ul class="line-list">${getPageSeo(route).relatedLinks.map((entry) => `<li>${link(entry.label, prefix + entry.route)}</li>`).join("")}</ul>`;
 const serviceLinks = [
-  { route: "industries/#real-estate", label: "Property CGI and architectural visualisation" },
-  { route: "industries/#products", label: "Furniture and product visualisation" },
+  { route: "services/interactive-property-visualisation/", label: "Interactive property visualisation" },
+  { route: "services/product-cgi/", label: "Product CGI and furniture rendering" },
   { route: "industries/#automotive", label: "Automotive visualisation and configuration" },
-  { route: "blog/stills-animation-or-interactive-tour/", label: "Choose an interactive visualisation format" },
+  { route: "services/interactive-property-visualisation/#formats", label: "Choose an interactive property format" },
 ];
 
 function storyPoster(id: SequenceId, prefix: string, className: string, eager: boolean, stage = false): string {
@@ -53,6 +55,7 @@ function home(prefix: string): string {
     </div>
   </section>
   <div class="discipline-strip"><div class="container"><span>Spaces. Objects. Possibilities.</span><p>Real estate <i> / </i> Architecture <i> / </i> Automotive <i> / </i> Furniture & products</p></div></div>
+  ${serviceCards(prefix)}
   <section class="section container intro-section" data-reveal><div>${eyebrow("A visualisation studio with imagination")}<h2>From an idea<br>to <em>something you can see.</em></h2></div><div class="intro-copy"><p>Fireball Studios is a UK 3D visualisation studio creating property CGI, architectural imagery, furniture and product renders, automotive visualisation and original concepts.</p><p>We turn references and ideas into photorealistic stills, animation and interactive experiences. The format follows what your audience needs to understand: a space, a material, a product or a choice.</p>${link("Compare stills, animation and interactive tours", prefix + "blog/stills-animation-or-interactive-tour/")}${link("Meet the studio", prefix + "about/")}</div></section>
   <section class="section container" id="selected-work">${sectionHeading("01 / Selected work", "A glimpse of<br><em>what’s possible.</em>", link("All projects", prefix + "projects/"))}<div class="project-grid featured-grid">${featuredProjects.map((project, i) => projectCard(project, prefix, i, true)).join("")}</div></section>
   <section class="section capabilities-section" id="capabilities"><div class="container">${sectionHeading("02 / What we create", "The right format.<br>The right <em>feeling.</em>")}<div class="capability-layout"><div class="capability-image" data-reveal>${image("images/projects/1/1.4.webp", "Considered lighting, furniture and finishes in a residential interior study", prefix)}<span>Light. Material. Atmosphere.</span></div><div class="capability-list">${services.map((service, i) => `<article class="capability" data-reveal><span class="index">0${i + 1}</span><div><h3>${e(service.title)}</h3><p>${e(service.description)}</p><ul>${service.deliverables.map((entry) => `<li>${e(entry)}</li>`).join("")}</ul>${serviceLinks[i] ? link(serviceLinks[i].label, prefix + serviceLinks[i].route) : ""}</div>${icon()}</article>`).join("")}${link("Find your industry", prefix + "industries/")}</div></div></div></section>
@@ -82,7 +85,7 @@ function projectDetail(project: Project, prefix: string): string {
 }
 
 function industryPage(prefix: string): string {
-  return `${pageHeader(prefix, "Industries", "Your world. A new point of view.", "3D visualisation gives spaces and products a clear visual language. We shape the format around the subject, the audience and the story you want to tell.", [{ name: "Industries" }])}<div class="container industry-jump-links">${industries.map((industry) => `<a href="#${industry.id}">${e(industry.name)}${icon()}</a>`).join("")}</div>
+  return `${pageHeader(prefix, "Industries", "Your world. A new point of view.", "3D visualisation gives spaces and products a clear visual language. We shape the format around the subject, the audience and the story you want to tell.", [{ name: "Industries" }])}${serviceCards(prefix)}<div class="container industry-jump-links">${industries.map((industry) => `<a href="#${industry.id}">${e(industry.name)}${icon()}</a>`).join("")}</div>
   ${industries.map((industry, i) => `<section class="section container industry-row" id="${industry.id}"><div class="industry-image" data-reveal>${image(industry.image, industry.imageAlt, prefix)}<span>0${i + 1} / ${e(industry.name)}</span></div><div class="industry-copy" data-reveal>${eyebrow(industry.audience)}<h2>${e(industry.title)}</h2><h3>${e(industryTopics[industry.id].questions[0])}</h3><p>${e(industry.description)}</p><ul class="line-list">${industry.benefits.map((benefit) => `<li>${e(benefit)}</li>`).join("")}</ul><div class="related-links"><span>Explore the work</span>${industry.projectSlugs.map((slug) => { const project = getProject(slug)!; return link(project.title, prefix + "projects/" + slug + "/"); }).join("")}</div><p class="small-note">${link(industryTopics[industry.id].guide.label, prefix + industryTopics[industry.id].guide.route)}</p>${link("Discuss your project", prefix + "contact/", "button button-outline")}</div></section>`).join("")}${cta(prefix)}`;
 }
 
@@ -140,6 +143,7 @@ export function buildPages(config: BuildConfig): StaticPage[] {
     page("", "Photorealistic 3D Visualisation", site.description, "images/projects/5/5.1.webp", home, [...getServiceSchema(config.siteUrl), getFaqSchema(faqs)]),
     page("projects/", "3D Visualisation Portfolio", "Explore Fireball Studios’ property, architecture, furniture and automotive visualisation studies, with films, original imagery and an interactive car configurator.", "images/projects/3/3.4.webp", projectIndex),
     page("industries/", "3D Visualisation for Your Industry", "Property CGI, architectural imagery, automotive visualisation and furniture/product presentations. Explore the right format and relevant studio work.", "images/projects/1/1.4.webp", industryPage, getServiceSchema(config.siteUrl)),
+    ...servicePages.map((service) => page(serviceRoute(service), service.name, service.description, getProject(service.projectSlug)!.cover, (prefix) => serviceDetail(service, prefix), [getDetailServiceSchema(service, config.siteUrl), getFaqSchema(service.faqs)])),
     page("about/", "About the Visualisation Studio", "Meet Fireball Studios’ approach to light, materials, composition and creative storytelling, with a clear six-stage visualisation process.", "images/projects/5/5.1.webp", aboutPage),
     page("blog/", "Visualisation Insights & Studio Concepts", "Useful visualisation briefs, furniture CGI, visual storytelling and an original spaceship concept from the Fireball Studios journal.", "images/posters/6.webp", blogIndex),
     page("contact/", "Start a Visualisation Project", "Discuss 3D visualisation, animation or an interactive presentation with Fireball Studios. Contact info@fireballstudios.co.uk for project pricing.", "images/projects/1/1.4.webp", (prefix) => contactPage(prefix, config)),
@@ -150,18 +154,17 @@ export function buildPages(config: BuildConfig): StaticPage[] {
   ];
   for (const entry of pages.filter((entry) => entry.route)) {
     const parts = entry.route.split("/").filter(Boolean);
-    const parent = parts.length > 1 ? parts[0] + "/" : "";
-    entry.schemas = [...(entry.schemas || []), getBreadcrumbSchema([{ name: "Home", url: config.siteUrl }, ...(parent ? [{ name: parent === "projects/" ? "Projects" : "Blog", url: canonicalUrl(parent, config.siteUrl) }] : []), { name: parts.length > 1 ? entry.title : ({ projects: "Projects", industries: "Industries", about: "About", blog: "Blog", contact: "Contact", privacy: "Privacy", terms: "Terms" } as Record<string, string>)[parts[0]] || entry.title, url: canonicalUrl(entry.route, config.siteUrl) }])];
+    const parent = parts.length > 1 ? (parts[0] === "services" ? "industries/" : parts[0] + "/") : "";
+    entry.schemas = [...(entry.schemas || []), getBreadcrumbSchema([{ name: "Home", url: config.siteUrl }, ...(parent ? [{ name: parent === "projects/" ? "Projects" : parent === "industries/" ? "Services" : "Blog", url: canonicalUrl(parent, config.siteUrl) }] : []), { name: parts.length > 1 ? entry.title : ({ projects: "Projects", industries: "Industries", about: "About", blog: "Blog", contact: "Contact", privacy: "Privacy", terms: "Terms" } as Record<string, string>)[parts[0]] || entry.title, url: canonicalUrl(entry.route, config.siteUrl) }])];
   }
   pages.push({ route: "404", file: "404.html", title: "Page not found", description: "This page could not be found. Explore Fireball Studios’ visualisation portfolio.", image: "images/posters/1.webp", noIndex: true, body: `<section class="container missing-page">${eyebrow("404 / A different direction")}<h1>Out of the frame.</h1><p>That page could not be found. Let’s get you back to something worth exploring.</p>${link("Return to the studio", config.siteUrl, "button button-amber")}</section>` });
-  pages.push({ route: "blog/automotive-visualisation-brief/", title: "Studio article moved", description: "The original spaceship concept article has moved.", image: "images/posters/6.webp", noIndex: true, redirect: "../../blog/spaceship-concept-visualisation/", body: `<section class="container missing-page">${eyebrow("The studio journal")}<h1>This story has moved.</h1><p>Our original spaceship concept has its own studio article.</p>${link("Read the spaceship concept story", "../../blog/spaceship-concept-visualisation/", "button button-amber")}</section>` });
+  pages.push({ route: "blog/automotive-visualisation-brief/", title: "Studio article moved", description: "The original spaceship concept article has moved.", image: "images/posters/6.webp", redirect: "../../blog/spaceship-concept-visualisation/", body: `<section class="container missing-page">${eyebrow("The studio journal")}<h1>This story has moved.</h1><p>Our original spaceship concept has its own studio article.</p>${link("Read the spaceship concept story", "../../blog/spaceship-concept-visualisation/", "button button-amber")}</section>` });
   pages.push(...legacyRoutes.map((legacy): StaticPage => ({
     route: legacy.file,
     file: legacy.file,
     title: legacy.title,
     description: legacy.description,
     image: "images/posters/1.webp",
-    noIndex: true,
     redirect: "./" + legacy.target,
     body: `<section class="container missing-page">${eyebrow("A new address")}<h1>${e(legacy.title)}</h1><p>${e(legacy.description)}</p>${link(legacy.linkLabel, "./" + legacy.target, "button button-amber")}</section>`,
   })));

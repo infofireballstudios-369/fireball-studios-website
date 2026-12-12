@@ -28,7 +28,7 @@ npm run build
 npm run preview
 ~~~
 
-Inspect `http://127.0.0.1:4175/`. A build generates 32 page documents, runs TypeScript and checks local output: 18 primary pages, two fallback documents and 12 legacy redirects. Review actual desktop and mobile browsers, keyboard controls, films, the configurator and the contact flow before treating the release as verified. Those browser checks remain outstanding because the browser host was unavailable during preparation.
+Inspect `http://127.0.0.1:4175/`. A build generates 34 page documents, runs TypeScript and checks local output: 20 primary pages, two fallback documents and 12 legacy redirects. Review actual desktop and mobile browsers, keyboard controls, films, the configurator and the contact flow before treating the release as verified. Those browser checks remain outstanding because the browser host was unavailable during preparation.
 
 Production uses the isolated Netlify capture form. Keep CAPTCHA, dashboard storage and the confirmed info@fireballstudios.co.uk notification setting intact; see [CONTACT_SETUP.md](CONTACT_SETUP.md). A labelled human test must confirm capture and inbox receipt. The earlier FormSubmit success response did not establish delivery and is retained only as an explicit alternative. No private email key belongs in the static website.
 
@@ -69,7 +69,7 @@ The prepared `.github/workflows/pages.yml` uses `workflow_dispatch`: publishing 
 3. Set `FIREBALL_INDEXING_ENABLED=true` for the authorised public site; keep it false or unset for isolated reviews. Production uses `FORM_PROVIDER=netlify` and the approved `NETLIFY_FORM_URL`. For optional GA4, set `GA_MEASUREMENT_ID=G-7RV5GM0GCF` and `ENABLE_ANALYTICS=true`; keep Enhanced Measurement off as previously confirmed by the owner. Non-brand/noindex/local builds remain ineligible. See [ANALYTICS.md](ANALYTICS.md).
 4. Open **Actions**, select the Pages workflow, choose the approved branch and run it manually. It uses Node.js 24, installs from the lockfile, builds and uploads `dist/`, then deploys the Pages artifact.
 5. The workflow obtains `SITE_URL` from the `actions/configure-pages` step's `base_url` output. This gives metadata the actual Pages address, including a project-repository path. No deployment token should be pasted into source or chat; the workflow uses GitHub's scoped workflow token and Pages permissions.
-6. Review the workflow result and https://fireballstudios.co.uk/. Check Home, every hub, nested pages, legacy redirects, responsive images, the real 404 response, indexable primary metadata and 18 sitemap URLs. Check media and contact behaviour in a real browser. Isolated previews should instead stay noindex with an empty sitemap.
+6. Review the workflow result and https://fireballstudios.co.uk/. Check Home, every hub, nested pages, legacy redirects, responsive images, the real 404 response, indexable primary metadata and 20 sitemap URLs. Check media and contact behaviour in a real browser. Isolated previews should instead stay noindex with an empty sitemap.
 
 GitHub's Pages workflow uses `configure-pages`, `upload-pages-artifact` and `deploy-pages`, with a `github-pages` deployment environment and appropriate `pages: write` / `id-token: write` permissions. [GitHub custom Pages workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
