@@ -17,7 +17,7 @@ export function readEnquiryFrameMessage(event: Pick<MessageEvent, "origin" | "so
 let removeEnquiryFrame: (() => void) | undefined;
 
 /** Embed one isolated capture form when its panel approaches the viewport. */
-export function initEnquiryFrame(): () => void {
+export function initEnquiryFrame(onSubmitted: () => void = () => {}): () => void {
   removeEnquiryFrame?.();
   const panel = document.querySelector<HTMLElement>("[data-enquiry-frame]");
   const mount = panel?.querySelector<HTMLElement>("[data-enquiry-mount]");
@@ -39,6 +39,7 @@ export function initEnquiryFrame(): () => void {
   let observer: IntersectionObserver | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let stopped = false;
+  let acknowledged = false;
   const clearDeadline = () => { if (timer !== undefined) { clearTimeout(timer); timer = undefined; } };
   const failed = () => {
     if (stopped) return;
@@ -67,6 +68,10 @@ export function initEnquiryFrame(): () => void {
     if (message.type === "submitted") {
       panel.dataset.state = "submitted";
       announce("Our form service has accepted your enquiry. This confirms submission, not arrival in the studio’s inbox. You can email us directly with any follow-up.");
+      if (!acknowledged) {
+        acknowledged = true;
+        try { onSubmitted(); } catch { /* Optional measurement must not disrupt the acknowledgement. */ }
+      }
     } else {
       panel.dataset.state = "ready";
       announce("The enquiry form is ready. Your details are entered directly into our form service.");

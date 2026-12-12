@@ -22,6 +22,26 @@ These are installation and static delivery checks. The Google administration acc
 
 The owner confirmed that **Enhanced Measurement was switched off on 8 November 2026**. Keep it off at **Admin → Data streams → the web stream → Enhanced measurement** when maintaining the stream. The current preparation did not reinspect the Google account. Automatic measurement can collect search parameters, outbound links and form interactions; it would undermine the application's manual page-data restrictions. [Google’s enhanced measurement guide](https://support.google.com/analytics/answer/9216061)
 
+## Tracking repair - 12 December 2026
+
+The owner requested the audit's tracking fixes and Search Console setup. Valid primary-document aliases (`/index.html`, `/projects/index.html` and equivalent nested routes) now resolve through the existing page allowlist and send the canonical directory address. Redirects, unknown URLs, previews and capture remain excluded.
+
+Consent-aware actions use four fixed event names without arbitrary parameters:
+
+- `contact_click`: a same-site link to Contact.
+- `email_click` and `phone_click`: link clicks only, not confirmed enquiries.
+- `generate_lead`: the approved embedded form's checked `submitted` acknowledgement on Contact. This is capped at one per Contact document, including repeated handshakes/reinitialisation. It confirms provider acceptance, not inbox delivery or lead quality. Standalone capture visits are not measured.
+
+Actions are sent only while an accepted, unexpired preference and a loaded tag are active. Actions before consent or while the tag is unavailable are not replayed. Names, email addresses, phone numbers, message text, raw hrefs, query parameters and fragments are never action parameters. The privacy notice describes these actions. The capture application, security controls and notification recipient are unchanged.
+
+The prior automatic-to-opt-in measurement change is intentional and remains in place. UTM removal and the referrer allowlist are also preserved; Direct traffic is not a count of typed-in visitors. Compare future periods under the same consent rules and use Search Console for an independent search baseline.
+
+Local validation: 115 tests passed, including canonical aliases, consent gates, safe action payloads, duplicate prevention and rejected/spoofed iframe messages. TypeScript, disabled-preview and enabled-production builds, plus root and repository-prefix HTTP checks passed. Production output has 18 indexable/analytics-enabled primary pages and 32 total documents.
+
+## Search Console access verified - 12 December 2026
+
+The signed-in studio Google account (`info.fireballstudios@gmail.com`) has verified ownership of the existing Domain property `sc-domain:fireballstudios.co.uk`. Settings reports that it was added on 30 September 2026. Its existing `https://fireballstudios.co.uk/sitemap.xml` submission was last read on 12 December with **Success** and **18 discovered pages**. No new property, DNS change or duplicate sitemap submission was needed. This corrects the earlier audit's access limitation; it does not imply that the property was newly created today.
+
 ## Build settings
 
 | Public setting | Meaning |

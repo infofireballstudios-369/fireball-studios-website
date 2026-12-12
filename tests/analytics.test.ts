@@ -118,6 +118,34 @@ test("safe referrers retain known local routes and approved public origins witho
   for (const ref of ["", "https://private.example/person", origin + "/private/person@example.com", "https://www.google.com.evil.example/search", "https://user:secret@www.google.com/search", "http://www.google.com/search", "javascript:alert(1)", "https://www.google.com:9999/search", "https://www.google.com\\@evil.example/"]) assert.equal(getSafeAnalyticsReferrer(ref, routes, origin), "", ref);
 });
 
+test("static index.html aliases resolve only to primary allowlisted pages", () => {
+  const primary = { ...routes, "/projects/interactive-residence": "Residence" };
+  for (const path of Object.keys(primary)) {
+    const canonical = getAnalyticsPage(path, primary, origin);
+    const alias = (path === "/" ? "/" : path + "/") + "index.html";
+    assert.deepEqual(getAnalyticsPage(alias, primary, origin), canonical);
+    assert.equal(getSafeAnalyticsReferrer(origin + alias + "?email=private#brief", primary, origin), canonical!.page_location);
+  }
+  for (const path of ["/unknown/index.html", "/projects.html", "/projects//index.html", "/index.html/", "/INDEX.HTML", "/contact/index.html?email=private", "/contact/index.html#brief", "/contact/%69ndex.html"]) assert.equal(getAnalyticsPage(path, primary, origin), null, path);
+});
+
+test("action events require a loaded consented primary page and never accept arbitrary payloads", async () => {
+  const browser = mockBrowser(); const { controller, dispose } = connect(browser, "/contact/index.html");
+  assert.equal(controller.trackEvent("generate_lead"), false);
+  controller.choose("accepted");
+  assert.equal(controller.trackEvent("generate_lead"), false, "no pending action is replayed later");
+  await browser.resolve();
+  assert.equal(controller.trackEvent("generate_lead"), true);
+  assert.deepEqual(browser.views().at(-1), ["event", "generate_lead", { page_location: origin + "/contact/", page_title: "Start a Project", send_to: id }]);
+  assert.equal(controller.trackEvent("private@example.com" as never), false);
+  controller.setPath("/projects/");
+  assert.equal(controller.trackEvent("generate_lead"), false);
+  assert.equal(controller.trackEvent("contact_click"), true);
+  controller.choose("rejected");
+  assert.equal(controller.trackEvent("email_click"), false);
+  dispose(); assert.equal(controller.trackEvent("phone_click"), false);
+});
+
 test("withdrawal disables measurement before denying consent and purging cookies", async () => {
   const browser = mockBrowser(); const { controller, dispose } = connect(browser);
   controller.choose("accepted"); await browser.resolve();

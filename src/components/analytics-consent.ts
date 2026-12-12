@@ -1,6 +1,6 @@
 import {
   ANALYTICS_PREFERENCE_KEY, analyticsCookieExpirations, createAnalyticsController, getAnalyticsPage,
-  isAnalyticsOrigin, readAnalyticsConfig, type AnalyticsBrowser, type AnalyticsCommand,
+  isAnalyticsOrigin, readAnalyticsConfig, type AnalyticsBrowser, type AnalyticsCommand, type AnalyticsController, type AnalyticsEvent,
 } from "../lib/analytics";
 
 type AnalyticsWindow = Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void; [key: `ga-disable-${string}`]: boolean | undefined };
@@ -78,6 +78,14 @@ export function createBrowserAnalyticsPort(measurementId: string, origin: string
 }
 
 let removeAnalyticsConsent: (() => void) | undefined;
+let activeController: AnalyticsController | undefined;
+const measuredEnquiries = new WeakSet<Document>();
+
+/** Used only after the enquiry iframe's checked acknowledgement. No visitor data is accepted. */
+export function trackConfirmedEnquiry(): void {
+  if (measuredEnquiries.has(document)) return;
+  if (activeController?.trackEvent("generate_lead")) measuredEnquiries.add(document);
+}
 
 /** Wire the semantic preference panel without loading a Google tag before acceptance. */
 export function initAnalyticsConsent({ restored = false }: { restored?: boolean } = {}): () => void {
@@ -93,6 +101,7 @@ export function initAnalyticsConsent({ restored = false }: { restored?: boolean 
     return () => {};
   }
   const controller = createAnalyticsController(config.measurementId, config.routes, config.origin, restored ? "" : document.referrer);
+  activeController = controller;
   const port = createBrowserAnalyticsPort(config.measurementId, config.origin, restored);
   const events = new AbortController();
   const status = panel.querySelector<HTMLElement>("[data-analytics-status]");
@@ -118,6 +127,23 @@ export function initAnalyticsConsent({ restored = false }: { restored?: boolean 
   // The landing path must be known before a stored acceptance can start the tag.
   controller.setPath(window.location.pathname);
   const disconnect = controller.connect(port);
+  const onContactClick = (event: Event) => {
+    const target = event.target as Element | null;
+    const anchor = target?.closest?.("a[href]");
+    const href = anchor?.getAttribute("href");
+    if (!href) return;
+    let action: AnalyticsEvent | undefined;
+    if (href.startsWith("mailto:")) action = "email_click";
+    else if (href.startsWith("tel:")) action = "phone_click";
+    else {
+      try {
+        const destination = new URL(href, window.location.href);
+        if (destination.origin === window.location.origin && getAnalyticsPage(destination.pathname, config.routes, config.origin)?.path === "/contact") action = "contact_click";
+      } catch { /* Invalid links are not measurement inputs. */ }
+    }
+    if (action) controller.trackEvent(action);
+  };
+  document.addEventListener("click", onContactClick);
   settings.forEach((button) => button.addEventListener("click", () => {
     opener = button;
     controller.openPreferences();
@@ -133,6 +159,8 @@ export function initAnalyticsConsent({ restored = false }: { restored?: boolean 
   removeAnalyticsConsent = () => {
     if (stopped) return;
     stopped = true;
+    document.removeEventListener("click", onContactClick);
+    if (activeController === controller) activeController = undefined;
     events.abort(); unsubscribe(); disconnect();
     panel.hidden = true;
     settings.forEach((button) => { button.hidden = true; button.setAttribute("aria-expanded", "false"); });

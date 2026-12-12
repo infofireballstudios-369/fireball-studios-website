@@ -7,6 +7,8 @@ export const ANALYTICS_CONSENT_LIFETIME = 90 * 24 * 60 * 60 * 1000;
 export type AnalyticsChoice = "accepted" | "rejected";
 export type AnalyticsRoutes = Readonly<Record<string, string>>;
 export type AnalyticsCommand = readonly unknown[];
+export type AnalyticsEvent = "contact_click" | "email_click" | "phone_click" | "generate_lead";
+const analyticsEvents: readonly AnalyticsEvent[] = ["contact_click", "email_click", "phone_click", "generate_lead"];
 export interface AnalyticsConfig { measurementId: string; origin: string; routes: AnalyticsRoutes }
 interface ConsentRecord { version: number; choice: AnalyticsChoice; createdAt: number; expiresAt: number }
 
@@ -64,8 +66,11 @@ export function serialiseConsent(choice: AnalyticsChoice, now: number): string {
 /** URL parameters, fragments, unknown paths and browser-derived titles never enter events. */
 export function getAnalyticsPage(pathname: string, routes: AnalyticsRoutes, origin: string) {
   const canonical = brandOrigin(origin);
-  if (!canonical || !routePattern.test(pathname) || pathname.includes("//")) return null;
-  const path = pathname === "/" ? "/" : pathname.replace(/\/$/, "");
+  // Static hosts serve the same document at /route/ and /route/index.html.
+  // Normalise only this exact alias, then retain the primary-page allowlist.
+  const normalised = pathname.endsWith("/index.html") ? pathname.slice(0, -10) : pathname;
+  if (!canonical || !routePattern.test(normalised) || normalised.includes("//")) return null;
+  const path = normalised === "/" ? "/" : normalised.replace(/\/$/, "");
   if (!Object.hasOwn(routes, path)) return null;
   return { path, page_location: canonical + (path === "/" ? "/" : path + "/"), page_title: routes[path] };
 }
@@ -229,6 +234,16 @@ export function createAnalyticsController(measurementId: string, routes: Analyti
       if (snapshot.choice === "accepted" && consentExpiresAt <= browser.now()) { refreshPreference(); return; }
       if (!getAnalyticsPage(pathname, routes, origin)) { browser.setDisabled(true); lastPage = null; return; }
       start();
+    },
+    /** Fixed action names only: no link addresses, form fields or arbitrary parameters. */
+    trackEvent(name: AnalyticsEvent): boolean {
+      if (!browser || !loaded || !configured || !granted || !permitted() || !analyticsEvents.includes(name)) return false;
+      const page = getAnalyticsPage(pathname, routes, origin);
+      if (!page || (name === "generate_lead" && page.path !== "/contact")) return false;
+      try {
+        browser.command("event", name, { page_location: page.page_location, page_title: page.page_title, send_to: measurementId });
+        return true;
+      } catch { return false; }
     },
     choose(choice: AnalyticsChoice) {
       if (!snapshot.available || !browser?.allowedOrigin) return;

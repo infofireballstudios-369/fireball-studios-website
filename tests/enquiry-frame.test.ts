@@ -147,3 +147,21 @@ test("loading failures keep alternatives usable, late ready recovers and disposa
     assert.ok(env.disconnects >= 2);
   } finally { cleanup?.(); env.restore(); }
 });
+
+test("only the checked submitted acknowledgement invokes measurement, once per mounted form", () => {
+  const env = environment(); let cleanup: (() => void) | undefined;
+  let confirmations = 0;
+  try {
+    cleanup = initEnquiryFrame(() => { confirmations++; }); env.visible();
+    const submitted = { channel: "fireball-enquiry", type: "submitted", height: 400 };
+    env.message({ ...submitted, type: "ready" }); env.message({ ...submitted, type: "resize" });
+    env.message(submitted, env.child, "https://evil.example");
+    env.message(submitted, {} as Window);
+    env.message({ ...submitted, email: "private@example.com" });
+    assert.equal(confirmations, 0);
+    env.message(submitted); env.message(submitted);
+    env.document.querySelector("iframe")!.dispatchEvent(new env.DOMEvent("load")); env.message(submitted);
+    assert.equal(confirmations, 1);
+    cleanup(); env.message(submitted); assert.equal(confirmations, 1);
+  } finally { cleanup?.(); env.restore(); }
+});

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { parseHTML } from "linkedom";
-import { initAnalyticsConsent, createBrowserAnalyticsPort } from "../src/components/analytics-consent.ts";
+import { initAnalyticsConsent, createBrowserAnalyticsPort, trackConfirmedEnquiry } from "../src/components/analytics-consent.ts";
 import { ANALYTICS_PREFERENCE_KEY, serialiseConsent } from "../src/lib/analytics.ts";
 
 const id = "G-7RV5GM0GCF", origin = "https://fireballstudios.co.uk";
@@ -21,7 +21,7 @@ function environment({ preference = null as string | null, browserOrigin = origi
   Object.defineProperty(document, "title", { configurable: true, get() { throw new Error("Raw document title must not be read"); } });
   for (const element of document.querySelectorAll<HTMLElement>("button, section")) element.focus = () => { active = element; focuses++; };
   const target: Record<string, unknown> = {
-    location: { origin: browserOrigin, hostname: new URL(browserOrigin).hostname, pathname: path, search: "?email=private@example.com", hash: "#private" },
+    location: { origin: browserOrigin, hostname: new URL(browserOrigin).hostname, pathname: path, href: browserOrigin + path, search: "?email=private@example.com", hash: "#private" },
     localStorage: { getItem(key: string) { assert.equal(key, ANALYTICS_PREFERENCE_KEY); if (blocked) throw new Error("Storage unavailable"); return stored; }, setItem(key: string, value: string) { assert.equal(key, ANALYTICS_PREFERENCE_KEY); if (blocked) throw new Error("Storage unavailable"); stored = value; } },
     addEventListener: events.addEventListener.bind(events), removeEventListener: events.removeEventListener.bind(events),
     setTimeout(callback: () => void, delay: number) { const key = ++timer; timers.set(key, { callback, delay }); return key; },
@@ -155,5 +155,45 @@ test("a browser tag error leaves the site usable and exposes an honest preferenc
     assert.equal(env.target["ga-disable-" + id], true);
     env.click("[data-analytics-settings]");
     assert.match(env.document.querySelector("[data-analytics-status]")!.textContent!, /could not load.*website still works/);
+  } finally { dispose?.(); env.restore(); }
+});
+
+test("index.html documents expose preferences and send one canonical consented page view", async () => {
+  for (const path of ["/index.html", "/projects/index.html"]) {
+    const env = environment({ path }); let dispose: (() => void) | undefined;
+    try {
+      dispose = initAnalyticsConsent();
+      assert.equal(env.document.querySelector<HTMLElement>("[data-analytics-consent]")!.hidden, false);
+      assert.equal(env.target.dataLayer, undefined);
+      env.click('[data-analytics-choice="accept"]'); await env.loaded();
+      assert.equal(env.views().length, 1);
+      assert.equal((env.views()[0][2] as Record<string, unknown>).page_location, origin + path.replace("index.html", ""));
+    } finally { dispose?.(); env.restore(); }
+  }
+});
+
+test("contact actions send fixed names only and confirmed enquiries deduplicate across reinitialisation", async () => {
+  const env = environment({ path: "/contact/index.html" }); let dispose: (() => void) | undefined;
+  const click = (href: string) => {
+    const anchor = env.document.createElement("a"); anchor.setAttribute("href", href);
+    env.document.body.append(anchor); anchor.dispatchEvent(new env.DOMEvent("click", { bubbles: true })); anchor.remove();
+  };
+  try {
+    dispose = initAnalyticsConsent();
+    click("mailto:private@example.com?body=secret"); trackConfirmedEnquiry();
+    assert.equal(env.target.dataLayer, undefined);
+    env.click('[data-analytics-choice="accept"]'); await env.loaded();
+    click("mailto:private@example.com?body=secret");
+    click("tel:+4412345678"); click("/contact/index.html?private=secret#brief");
+    click("https://other.example/contact/");
+    trackConfirmedEnquiry(); trackConfirmedEnquiry();
+    assert.deepEqual(env.views().map((entry) => entry[1]), ["page_view", "email_click", "phone_click", "contact_click", "generate_lead"]);
+    assert.doesNotMatch(JSON.stringify(env.commands()), /private@example|secret|4412345678/);
+    dispose(); dispose = initAnalyticsConsent(); trackConfirmedEnquiry();
+    assert.equal(env.views().filter((entry) => entry[1] === "generate_lead").length, 1);
+    const count = env.views().length;
+    env.click("[data-analytics-settings]"); env.click("[data-analytics-withdraw]");
+    click("/contact/"); assert.equal(env.views().length, count);
+    dispose(); click("mailto:test@example.com"); assert.equal(env.views().length, count);
   } finally { dispose?.(); env.restore(); }
 });

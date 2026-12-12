@@ -5,14 +5,14 @@ import { initContact } from "./components/contact";
 import { initGalleries } from "./components/gallery";
 import { initHeaderSizing } from "./components/header-size";
 import { initEnquiryFrame } from "./components/enquiry-frame";
-import { initAnalyticsConsent } from "./components/analytics-consent";
+import { initAnalyticsConsent, trackConfirmedEnquiry } from "./components/analytics-consent";
 
 let generation = 0;
 let disposers: (() => void)[] = [];
 function start(restored = false) {
   const current = ++generation;
   document.documentElement.classList.add("has-js");
-  disposers = [initAnalyticsConsent({ restored }), initHeaderSizing(), initNavigation(), initFilters(), initMedia(), initContact(), initEnquiryFrame(), initGalleries()];
+  disposers = [initAnalyticsConsent({ restored }), initHeaderSizing(), initNavigation(), initFilters(), initMedia(), initContact(), initEnquiryFrame(trackConfirmedEnquiry), initGalleries()];
   if (document.querySelector("[data-story]")) {
     void import("./components/scroll-story").then(async ({ initScrollStory }) => {
       if (current !== generation) return;
