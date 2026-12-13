@@ -126,7 +126,7 @@ export async function checkBuild() {
     assert.equal(analytics.origin, base.origin);
     const expectedRoutes = Object.fromEntries(routes.filter((route) => route.indexable).map((route) => [new URL(route.canonical).pathname.replace(/\/+$/, "") || "/", route.title]));
     assert.deepEqual(analytics.routes, expectedRoutes, "Measurement titles and paths match static primary routes");
-    assert.equal(Object.keys(analytics.routes).length, 20);
+    assert.equal(Object.keys(analytics.routes).length, 24);
   }
   const syntheticOrigin = "https://static.example";
   const cachedFiles = new Map();

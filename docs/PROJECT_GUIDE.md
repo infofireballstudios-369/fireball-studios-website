@@ -36,6 +36,8 @@ Optionally copy `.env.example` to `.env` to set `SITE_URL` and `NOINDEX` for loc
 | Portfolio titles, categories, briefs, gallery images and film IDs | [src/data/projects.ts](../src/data/projects.ts) |
 | Articles, excerpts, dates and reading content | [src/data/blog.ts](../src/data/blog.ts) |
 | Dedicated service content, formats, digital twins and FAQs | [src/data/servicePages.ts](../src/data/servicePages.ts) |
+| Buyer guides and their search topics | [src/data/buyerGuides.ts](../src/data/buyerGuides.ts) |
+| Owner-supplied pricing, past delivery and customisation statements | [src/data/serviceOffer.ts](../src/data/serviceOffer.ts) |
 | Verified Vimeo publication dates and durations | [src/data/videoMetadata.ts](../src/data/videoMetadata.ts) |
 | Home chapters, services, industries, FAQs and six-stage process | [src/data/content.ts](../src/data/content.ts) |
 | Source-film IDs, sequence counts and frame path helpers | [src/data/assetManifest.ts](../src/data/assetManifest.ts) |
@@ -55,7 +57,7 @@ Optionally copy `.env.example` to `.env` to set `SITE_URL` and `NOINDEX` for loc
 
 Edit these source files instead of generated `index.html` files or `dist/`. After changing data or templates, run `npm run generate` and reload, or restart `npm run dev`; generation runs when the development command starts. CSS and client-code changes use Vite's normal development reload.
 
-The generator produces 34 page documents: 20 primary pages, a standalone `404.html`, an old-article redirect page and 12 legacy root HTML redirects. Text, links, headings and structured data are present in real HTML before JavaScript runs. The layout is not an empty client-rendered shell.
+The generator produces 38 page documents: 24 primary pages, a standalone `404.html`, an old-article redirect page and 12 legacy root HTML redirects. Text, links, headings and structured data are present in real HTML before JavaScript runs. The layout is not an empty client-rendered shell.
 
 ## Portfolio and media rules
 

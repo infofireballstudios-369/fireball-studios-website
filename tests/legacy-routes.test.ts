@@ -22,7 +22,7 @@ test("the legacy allowlist preserves useful old addresses without redirecting re
 test("legacy redirects are crawlable real root documents with portable links and real destinations", () => {
   for (const siteUrl of ["https://fireballstudios.co.uk/", "https://example.github.io/fireball-static/"]) {
     const pages = buildPages(readBuildConfig({ SITE_URL: siteUrl, NOINDEX: "false" }, false));
-    assert.equal(pages.filter((page) => !page.noIndex && !page.redirect).length, 20);
+    assert.equal(pages.filter((page) => !page.noIndex && !page.redirect).length, 24);
     for (const legacy of legacyRoutes) {
       const page = pages.find((entry) => entry.file === legacy.file)!;
       assert.ok(page, legacy.file);

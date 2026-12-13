@@ -156,7 +156,7 @@ export function getArticleSchema(post: BlogPost, url: string, siteUrl: string): 
     headline: post.title,
     description: post.excerpt,
     datePublished: post.publishDate,
-    dateModified: post.publishDate,
+    dateModified: post.modifiedDate ?? post.publishDate,
     author: { "@type": "Organization", name: post.author, ...(post.author === site.name ? { "@id": base + "#organisation" } : {}) },
     publisher: { "@id": base + "#organisation" },
     image: mediaUrl(post.image, base),

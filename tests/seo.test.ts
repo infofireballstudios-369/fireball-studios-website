@@ -21,8 +21,8 @@ const documentFor = (route: string) => parseHTML(`<html><body>${page(route).body
 const text = (value: string | null | undefined) => (value ?? "").replace(/\s+/g, " ").trim();
 
 test("every editorial route has intentional topic metadata while legacy redirects stay outside the keyword map", () => {
-  assert.equal(pages.length, 22 + legacyRoutes.length);
-  assert.equal(seoPages.length, 22);
+  assert.equal(pages.length, 26 + legacyRoutes.length);
+  assert.equal(seoPages.length, 26);
   const editorialPages = pages.filter((entry) => !getLegacyRoute(entry.route));
   assert.deepEqual(new Set(seoPages.map((entry) => entry.route)), new Set(editorialPages.map((entry) => entry.route)));
   assert.equal(new Set(seoPages.map((entry) => entry.title)).size, seoPages.length);
@@ -108,4 +108,35 @@ test("business schema describes the configured website without inventing a searc
   assert.ok(faq);
   const answers = faq.mainEntity as { name: string; acceptedAnswer: { text: string } }[];
   assert.deepEqual(answers.map((entry) => ({ question: entry.name, answer: entry.acceptedAnswer.text })), faqs);
+});
+
+test("buyer comparison tables retain captions and row/column headings in keyboard-accessible regions", () => {
+  const guides = blogPosts.filter((post) => post.content.some((section) => section.comparison));
+  assert.equal(guides.length, 3);
+  for (const guide of guides) {
+    const document = documentFor(`blog/${guide.slug}/`);
+    for (const table of document.querySelectorAll("table")) {
+      const region = table.parentElement!;
+      assert.equal(region.getAttribute("role"), "region");
+      assert.equal(region.getAttribute("tabindex"), "0");
+      assert.equal(region.getAttribute("aria-label"), table.querySelector("caption")?.textContent);
+      const columns = table.querySelectorAll('thead th[scope="col"]').length;
+      assert.equal(columns, 3);
+      for (const row of table.querySelectorAll("tbody tr")) {
+        assert.equal(row.children.length, columns);
+        assert.equal(row.querySelectorAll('th[scope="row"]').length, 1);
+      }
+    }
+  }
+});
+
+test("updated guides preserve original publication dates and disclose the revision in visible text and schema", () => {
+  const route = "blog/how-to-brief-a-property-visualisation/";
+  const schema = page(route).schemas!.find((entry) => entry["@type"] === "Article")!;
+  assert.equal(schema.datePublished, "2026-11-03");
+  assert.equal(schema.dateModified, "2026-12-13");
+  const byline = documentFor(route).querySelector(".article-byline")!;
+  assert.ok(byline.querySelector('time[datetime="2026-11-03"]'));
+  assert.ok(byline.querySelector('time[datetime="2026-12-13"]'));
+  assert.match(text(byline.textContent), /Updated/);
 });

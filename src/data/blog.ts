@@ -1,7 +1,10 @@
+import { buyerGuides } from "./buyerGuides";
+
 export interface BlogSection {
   heading: string;
   paragraphs: string[];
   bullets?: string[];
+  comparison?: { caption: string; columns: string[]; rows: string[][] };
 }
 
 export interface BlogPost {
@@ -10,6 +13,7 @@ export interface BlogPost {
   excerpt: string;
   content: BlogSection[];
   publishDate: string;
+  modifiedDate?: string;
   /** Estimated reading time in minutes. */
   readTime: number;
   author: string;
@@ -20,12 +24,14 @@ export interface BlogPost {
 }
 
 const articleDrafts: Omit<BlogPost, "readTime">[] = [
+  ...buyerGuides,
   {
     slug: "how-to-brief-a-property-visualisation",
     title: "A better brief makes a better visualisation.",
     excerpt:
-      "From floor plans to the feeling of a room: what to include in a property visualisation brief, and why each detail matters.",
+      "Plans, finishes, buyer journeys and delivery: what to send for property CGI, an off-plan virtual show home or an interactive walkthrough.",
     publishDate: "2026-11-03",
+    modifiedDate: "2026-12-13",
     author: "Fireball Studios",
     category: "Property & architecture",
     image: "images/posters/1.webp",
@@ -49,6 +55,14 @@ const articleDrafts: Omit<BlogPost, "readTime">[] = [
           "A list of required views and the intended audience for each.",
           "Target delivery date, review contacts and final image formats.",
         ],
+      },
+      {
+        heading: "Add the details for a virtual show home",
+        paragraphs: [
+          "For a virtual show home, describe the experience as well as the building. List the rooms, the order a visitor might explore them and any finishes they should be able to compare. A 360° tour links chosen viewpoints; a real-time walkthrough may allow continuous movement. State which behaviour the brief needs.",
+          "Identify the intended audience and devices: remote buyers on phones, an agent presenting on a laptop or a sales-suite display. Agree a useful still-image fallback, the enquiry route, hosting responsibilities and who will approve later updates. A unit finder, live availability or CRM connection needs its own data and integration requirements.",
+        ],
+        bullets: ["Current floor plans, sections and elevations, with revision dates and scale.", "Available CAD or BIM files, their versions and the information that must be retained.", "A room list, viewpoint plan and named finish choices.", "Required interactions, target devices and hosting or embedding requirements.", "Who approves the experience and who maintains the information after launch."],
       },
       {
         heading: "Make reviews easy to act on",
@@ -200,10 +214,11 @@ const articleDrafts: Omit<BlogPost, "readTime">[] = [
 
 function calculateReadTime(content: BlogSection[]): number {
   const text = content
-    .flatMap(({ heading, paragraphs, bullets = [] }) => [
+    .flatMap(({ heading, paragraphs, bullets = [], comparison }) => [
       heading,
       ...paragraphs,
       ...bullets,
+      ...(comparison ? [comparison.caption, ...comparison.columns, ...comparison.rows.flat()] : []),
     ])
     .join(" ");
   const wordCount = text.trim().split(/\s+/).filter(Boolean).length;

@@ -1,6 +1,7 @@
 import { projects } from "./projects";
 import { blogPosts } from "./blog";
 import { servicePages, serviceRoute } from "./servicePages";
+import { buyerGuideTopics } from "./buyerGuides";
 
 export interface TopicFocus {
   primaryTopic: string;
@@ -75,7 +76,7 @@ const staticPages: SeoPage[] = [
   },
   {
     route: "blog/", title: "3D Visualisation Guides & Studio Insights",
-    description: "Practical guides to property CGI briefs, stills versus animation, furniture material references and the studio’s original spaceship concept.",
+    description: "Practical guides to furniture CGI pricing, product CGI versus photography, virtual show home briefs, walkthrough formats and material references.",
     primaryTopic: "3D visualisation guides", relatedTerms: ["CGI briefing", "visualisation formats", "material references", "creative concepts"],
     questions: ["How should I brief a CGI project?", "Should I choose stills, animation or an interactive tour?"],
     relatedLinks: [{ route: "projects/", label: "See the studio studies" }],
@@ -129,7 +130,7 @@ const projectTopics: Record<string, PageFocus> = {
     description: "Furniture CGI showing a lounge chair in studio and lifestyle settings, with original stills and a recorded material-options demonstration.",
     primaryTopic: "furniture CGI study", relatedTerms: ["product rendering", "lounge chair visualisation", "studio and lifestyle imagery"],
     questions: ["How can furniture renders show finish and context?"],
-    relatedLinks: [{ route: "services/product-cgi/", label: "Furniture and product visualisation" }, { route: "blog/furniture-visualisation-material-references/", label: "Prepare furniture material references" }],
+    relatedLinks: [{ route: "services/furniture-cgi/", label: "Furniture CGI and rendering services" }, { route: "blog/furniture-visualisation-material-references/", label: "Prepare furniture material references" }, { route: "blog/furniture-cgi-pricing/", label: "Understand furniture CGI pricing" }],
   },
   "interactive-residence": {
     title: "The Interactive Residence | Property Visualisation",
@@ -155,13 +156,14 @@ const projectTopics: Record<string, PageFocus> = {
 };
 
 export const articleTopics: Readonly<Record<string, PageFocus>> = {
+  ...buyerGuideTopics,
   "how-to-brief-a-property-visualisation": {
-    title: "How to Brief a Property Visualisation",
-    description: "A practical property CGI briefing guide: plans, material references, views, audience, review feedback and the final image formats to agree before production.",
+    title: "How to Brief Property CGI & a Virtual Show Home",
+    description: "Prepare a property CGI or virtual show home brief: drawings, CAD and BIM files, finishes, viewpoints, interactions, devices, hosting and review contacts.",
     primaryTopic: "property visualisation brief", relatedTerms: ["property CGI brief", "drawing references", "image deliverables"],
     questions: ["What should a property visualisation brief include?", "How should I organise review feedback?"],
-    directAnswer: "A property visualisation brief should explain the audience, intended use and required views, then bring together current drawings, material references, delivery formats and review contacts. Mark unresolved choices so the first images can be reviewed against a clear brief.",
-    relatedLinks: [{ route: "services/interactive-property-visualisation/", label: "Explore property visualisation services" }, { route: "projects/garden-residence/", label: "See The Garden Residence study" }, { route: "blog/stills-animation-or-interactive-tour/", label: "Choose the right visualisation format" }],
+    directAnswer: "Send current plans, available CAD or BIM files, approved finish references, required views and review contacts. For a virtual show home, also define room connections, buyer controls, target devices, hosting and future updates. Mark unresolved design choices before production.",
+    relatedLinks: [{ route: "services/interactive-property-visualisation/", label: "Explore property visualisation services" }, { route: "projects/garden-residence/", label: "See The Garden Residence study" }, { route: "blog/360-property-tours-vs-real-time-walkthroughs/", label: "Compare virtual show home formats" }],
   },
   "stills-animation-or-interactive-tour": {
     title: "3D Stills, Animation or an Interactive Tour?",
@@ -169,7 +171,7 @@ export const articleTopics: Readonly<Record<string, PageFocus>> = {
     primaryTopic: "stills vs animation vs interactive tours", relatedTerms: ["3D visualisation formats", "architectural walkthrough", "interactive product presentation"],
     questions: ["When should I choose a still, film or interactive tour?", "How do viewing devices affect the format?"],
     directAnswer: "Choose stills for a clear, composed view; animation when movement explains connections; and an interactive experience when viewers need to inspect viewpoints or compare choices themselves. The right format depends on the audience, the story and the devices used to view it.",
-    relatedLinks: [{ route: "projects/interactive-residence/", label: "Watch the Interactive Residence demonstration" }, { route: "projects/car-configurator/", label: "Try the live car configurator" }, { route: "industries/", label: "Explore visualisation services" }],
+    relatedLinks: [{ route: "projects/interactive-residence/", label: "Watch the Interactive Residence demonstration" }, { route: "projects/car-configurator/", label: "Try the live car configurator" }, { route: "blog/360-property-tours-vs-real-time-walkthroughs/", label: "Compare 360° tours and real-time walkthroughs" }],
   },
   "furniture-visualisation-material-references": {
     title: "Furniture CGI | A Material Reference Guide",
@@ -177,7 +179,7 @@ export const articleTopics: Readonly<Record<string, PageFocus>> = {
     primaryTopic: "furniture visualisation material references", relatedTerms: ["furniture CGI", "product render briefing", "fabric and timber references"],
     questions: ["Which material references help a furniture visualisation?", "How should a product be shown in different settings?"],
     directAnswer: "Useful furniture CGI references show overall dimensions alongside close views of grain, weave, stitching and surface finish. Include approved material variants and explain the lighting and setting, so a studio image and a lifestyle scene present the same product consistently.",
-    relatedLinks: [{ route: "projects/lounge-chair-study/", label: "See the lounge chair visualisation study" }, { route: "services/product-cgi/", label: "Furniture and product visualisation services" }, { route: "blog/stills-animation-or-interactive-tour/", label: "Compare visualisation formats" }],
+    relatedLinks: [{ route: "projects/lounge-chair-study/", label: "See the lounge chair visualisation study" }, { route: "services/furniture-cgi/", label: "Furniture CGI services" }, { route: "blog/furniture-cgi-pricing/", label: "What affects furniture CGI pricing?" }],
   },
   "spaceship-concept-visualisation": {
     title: "Spaceship Concept Visualisation | A Studio Study",
@@ -201,11 +203,9 @@ export const seoPages: readonly SeoPage[] = [
   ...servicePages.map((service) => ({
     route: serviceRoute(service), title: service.title, description: service.description,
     primaryTopic: service.name,
-    relatedTerms: service.slug === "product-cgi"
-      ? ["product rendering", "furniture CGI", "material configurator", "digital product twins"]
-      : ["virtual show homes", "real-time walkthroughs", "architectural CGI", "digital twins"],
+    relatedTerms: service.relatedTerms,
     questions: service.faqs.map((faq) => faq.question),
-    relatedLinks: [{ route: `projects/${service.projectSlug}/`, label: service.studyTitle }, service.guide],
+    relatedLinks: [{ route: `projects/${service.projectSlug}/`, label: service.studyTitle }, service.guide, ...service.relatedGuides],
   })),
   ...projects.map((project) => ({ route: "projects/" + project.slug + "/", ...requiredFocus(projectTopics, project.slug) })),
   ...blogPosts.map((post) => ({ route: "blog/" + post.slug + "/", ...requiredFocus(articleTopics, post.slug) })),
