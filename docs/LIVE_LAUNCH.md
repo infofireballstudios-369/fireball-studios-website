@@ -86,3 +86,17 @@ Published application commit `9d28a1c06be42ba0af25849897867c5f6e95fe3a` through 
 - Search Console confirmed **Indexing requested** separately for both new service pages. The updated sitemap was submitted successfully and shows **Success, 20 discovered pages**. The current `/about/` destination is already indexed. Crawl requests do not confirm indexing or ranking, and old search results may remain until Google recrawls and consolidates the legacy URLs.
 
 No DNS, mailbox, billing, consent or hosting-provider changes were made. The original site backup and source-media library remain preserved. This later documentation-only commit records the release; it does not require a new Pages deployment.
+
+## Furniture CGI and buyer guides — 13 December 2026
+
+Published application commit `473bb28c673e76fa96bdff9d267ea2ca9fc059ec` through [GitHub Actions run 49047063348](https://github.com/infofireballstudios-369/fireball-studios-website/actions/runs/49047063348). Build and deployment succeeded.
+
+- Four new live pages: [Furniture CGI](https://fireballstudios.co.uk/services/furniture-cgi/), [Furniture CGI pricing](https://fireballstudios.co.uk/blog/furniture-cgi-pricing/), [Product CGI versus photography](https://fireballstudios.co.uk/blog/product-cgi-vs-photography/), and [360° property tours versus real-time walkthroughs](https://fireballstudios.co.uk/blog/360-property-tours-vs-real-time-walkthroughs/).
+- Expanded the existing property briefing guide for virtual show homes, retaining its original publication date and displaying its revision date. Added contextual links across services, guides, navigation, footer and Industries.
+- Published owner-supplied commercial statements across the service pages and relevant guides: aiming to provide the best rate, matching lower comparable quotes for the same scope, past projects delivered within 24–48 hours, and full customisation support. Turnaround, review rounds and scope are agreed per project; the copy does not promise universal 24–48-hour delivery or unlimited revisions.
+- All three service pages now have nine visible FAQs. Buyer guides include semantic comparison tables and distinguish marketing visualisation from digital twins connected to operational data.
+- Automated checks passed: 119 tests, TypeScript, production builds and root/repository-prefix HTTP checks. There are 38 generated documents and 24 primary sitemap entries. The production audit at `2026-12-13T00:43:11.791Z` confirmed HTTP 200 responses, correct canonicals, indexable metadata, one H1 per primary page, unique site-name suffixes in titles, analytics coverage and all 24 sitemap URLs.
+- Desktop and 390-pixel mobile review passed for the new service and guide layouts, navigation, contact links, FAQs and comparison tables. Wide tables scroll inside their own labelled, keyboard-accessible region without horizontal page overflow. No enquiry was sent.
+- Search Console confirmed **Indexing requested** for the Furniture CGI service page. The updated sitemap was submitted successfully and shows **Success, 24 discovered pages**, last read 13 December. The three new guides are included in that sitemap; separate indexing requests were not submitted for them. Indexing and rankings remain pending.
+
+No DNS, mailbox, billing, consent or hosting-provider changes were made. This documentation-only record does not require another Pages deployment.
